@@ -233,13 +233,13 @@ python 07_fig_horizon_analysis.py --output_dir ./figures
 If you use this code or methodology, please cite:
 
 ```bibtex
-@article{sundarbans2025,
+@article{sundarbans2026,
   title={Spatio-temporal prediction of vegetation change in the Sundarbans 
          mangrove forest using pretrained Vision Transformers and 
          multi-temporal Landsat NDVI},
-  author={[Author Names]},
-  journal={[Journal Name]},
-  year={2025}
+  author={[]},
+  journal={[]},
+  year={2026}
 }
 ```
 
