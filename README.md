@@ -14,8 +14,8 @@ This repository provides the complete pipeline for forecasting vegetation change
 
 | Task | Metric | CNN (EfficientNetV2S) | ViT-B/16 |
 |------|--------|----------------------|----------|
-| Classification | Accuracy | 0.86 | **0.90** |
-| Classification | Cohen's κ | 0.70 | **0.78** |
+| Classification | Accuracy | **0.85** | 0.77 |
+| Classification | Cohen's κ | **0.68** | 0.52 |
 | Segmentation | Accuracy | **0.86** | 0.82 |
 | Segmentation | mIoU | **0.74** | 0.69 |
 
@@ -38,7 +38,6 @@ The model maintains strong performance across forecast distances from 16 days to
 ├── 04_fig6_generation.py          # Spatial prediction maps across horizons
 ├── 04_generate_figures.py         # All publication figures (9 figures)
 ├── 07_fig_horizon_analysis.py     # Horizon analysis plots
-├── figures/                       # Generated figures
 ├── processed/                     # Preprocessed NPZ data files
 └── README.md
 ```
@@ -211,20 +210,6 @@ Both backbones are **frozen** during training (feature extraction only) to preve
 - Per-class Precision, Recall, F1
 - McNemar's test for statistical significance
 
-## Figures Generated
-
-| Figure | Description | Script |
-|--------|-------------|--------|
-| NDVI temporal trend | 24-year vegetation health across all scenes | `04_generate_figures.py` |
-| Sample NDVI images | Representative snapshots (2000–2024) | `04_generate_figures.py` |
-| Change distribution | Decrease vs Increase class balance | `04_generate_figures.py` |
-| Model comparison | CNN vs ViT performance bar charts | `04_generate_figures.py` |
-| Confusion matrices | Classification confusion matrices | `04_generate_figures.py` |
-| Spatial predictions | Input, actual, CNN pred, ViT pred across horizons | `04_fig6_generation.py` |
-| Decadal change | Vegetation change (2000s vs 2010s vs 2020s) | `04_generate_figures.py` |
-| Methodology flowchart | Pipeline diagram | `04_generate_figures.py` |
-| Environmental summary | Annual trends, data coverage, per-scene analysis | `04_generate_figures.py` |
-| Horizon analysis | Accuracy degradation across forecast distances | `07_fig_horizon_analysis.py` |
 
 ## Quick Start
 
