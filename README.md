@@ -1,34 +1,40 @@
-# Spatio-Temporal Prediction of Vegetation Change in the Sundarbans
+# Forecasting Mangrove Vegetation Change from Multi-temporal Landsat Imagery with Pretrained CNNs and Vision Transformers
 
-[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 [![TensorFlow 2.16](https://img.shields.io/badge/TensorFlow-2.16-orange.svg)](https://tensorflow.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Predicting mangrove vegetation change in the Sundarbans using **pretrained Vision Transformers (ViT-B/16)** and **EfficientNetV2S** with multi-temporal Landsat NDVI imagery (2000–2024).
+Code accompanying the manuscript *"Satellite-Based Forecasting of Mangrove Vegetation Change for Sustainable Coastal Ecosystem Monitoring: A Comparison of Pretrained CNN and Vision Transformer Models"* (under review).
+
+The repository compares a pretrained CNN (**EfficientNetV2S**) and a pretrained Vision Transformer (**ViT-B/16**) for forecasting the direction of vegetation change in the Sundarbans, the world's largest contiguous mangrove forest, from multi-temporal Landsat NDVI imagery (2000-2024).
 
 ## Overview
 
-This repository provides the complete pipeline for forecasting vegetation change (decrease vs. increase) in the Sundarbans mangrove forest — the world's largest contiguous mangrove ecosystem. Unlike prior work that classifies pre-computed spectral indices (a trivially solvable task), we formulate the problem as **genuine temporal forecasting**: given three consecutive NDVI observations at times *t−2*, *t−1*, and *t*, predict the binary vegetation change at time *t+1*.
+We formulate vegetation monitoring as a spatiotemporal forecasting task: given three consecutive NDVI observations at times *t-2*, *t-1*, and *t*, predict the binary direction of vegetation change (decrease vs. increase) at time *t+1*. Pixels with near-stable change (|ΔNDVI| ≤ 0.05) are excluded to reduce label ambiguity. Both architectures are evaluated under identical conditions for image-level classification and pixel-level segmentation, and across forecast horizons from 16 days to 3 months.
 
 ### Key Findings
 
 | Task | Metric | CNN (EfficientNetV2S) | ViT-B/16 |
 |------|--------|----------------------|----------|
-| Classification | Accuracy | **0.85** | 0.77 |
-| Classification | Cohen's κ | **0.68** | 0.52 |
-| Segmentation | Accuracy | **0.86** | 0.82 |
-| Segmentation | mIoU | **0.74** | 0.69 |
+| Classification | Accuracy | **0.77** | 0.74 |
+| Classification | Cohen's κ | **0.54** | 0.48 |
+| Classification | mIoU | **0.62** | 0.58 |
+| Segmentation | Accuracy | **0.93** | 0.90 |
+| Segmentation | Cohen's κ | **0.86** | 0.80 |
+| Segmentation | mIoU | **0.87** | 0.82 |
+
+McNemar's test: the CNN's segmentation advantage is statistically significant (p < 0.001); the classification difference is not (p = 0.54).
 
 ### Prediction Horizon Analysis
 
-The model maintains strong performance across forecast distances from 16 days to 3 months:
-
 | Horizon | CNN Accuracy | ViT Accuracy | CNN κ | ViT κ |
 |---------|-------------|-------------|-------|-------|
-| 16-day | 0.86 | 0.82 | 0.70 | 0.63 |
-| 1-month | **0.90** | 0.85 | **0.78** | 0.67 |
-| 2-month | 0.89 | 0.85 | 0.78 | 0.70 |
-| 3-month | 0.89 | 0.83 | 0.78 | 0.67 |
+| 16-day | **0.93** | 0.90 | 0.86 | 0.80 |
+| 1-month | **0.92** | 0.89 | 0.82 | - |
+| 2-month | **0.92** | 0.87 | 0.85 | - |
+| 3-month | **0.92** | 0.86 | 0.85 | - |
+
+The CNN's accuracy stays at 92-93% across horizons, while the ViT declines from 0.90 to 0.86. "-" indicates values not reported in the manuscript; they can be regenerated with the evaluation scripts below.
 
 ## Repository Structure
 
@@ -45,7 +51,7 @@ The model maintains strong performance across forecast distances from 16 days to
 ## Pipeline
 
 ```
-Landsat 7+8 → NDVI + QA masking → Temporal stacking [t-2, t-1, t]
+Landsat 7+8 → NDVI + QA masking → Temporal smoothing → Temporal stacking [t-2, t-1, t]
     → Binary change labelling (Decrease vs Increase)
         → Pretrained CNN (EfficientNetV2S) ──┐
         → Pretrained ViT-B/16 ───────────────┤→ Evaluation (OA, κ, mIoU, McNemar)
@@ -122,7 +128,7 @@ python 07_fig_horizon_analysis.py --output_dir ./figures
 
 ### Requirements
 
-- Python 3.8+
+- Python 3.9+ (required by TensorFlow 2.16)
 - TensorFlow 2.16+
 - NVIDIA GPU with CUDA (recommended)
 
@@ -130,8 +136,8 @@ python 07_fig_horizon_analysis.py --output_dir ./figures
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/sundarbans-vegetation-prediction.git
-cd sundarbans-vegetation-prediction
+git clone https://github.com/jacobins3/vit_cnn_NDVI_forecasting.git
+cd vit_cnn_NDVI_forecasting
 
 # Create conda environment
 conda create -n sundarbans python=3.10
@@ -160,7 +166,7 @@ earthengine authenticate
 
 ## Study Area
 
-The Sundarbans delta (21°30'–22°40'N, 88°05'–89°55'E), shared by Bangladesh and India, is the world's largest contiguous mangrove forest. Five Landsat WRS-2 scenes cover the study area:
+The Sundarbans delta (21°30'-22°40'N, 88°05'-89°55'E), shared by Bangladesh and India, is the world's largest contiguous mangrove forest. Five Landsat WRS-2 scenes cover the study area:
 
 | Scene (Path/Row) | Coverage |
 |-------------------|----------|
@@ -170,7 +176,7 @@ The Sundarbans delta (21°30'–22°40'N, 88°05'–89°55'E), shared by Banglad
 | 138/044 | Central mangrove core |
 | 138/045 | Southern coastline |
 
-**Sensors:** Landsat 7 ETM+ (2000–2013) and Landsat 8 OLI (2013–2024)
+**Sensors:** Landsat 7 ETM+ (2000-2013) and Landsat 8 OLI (2013-2024), Collection 2 Level 2 surface reflectance, accessed via Google Earth Engine.
 
 ## Methodology
 
@@ -178,38 +184,47 @@ The Sundarbans delta (21°30'–22°40'N, 88°05'–89°55'E), shared by Banglad
 
 We define the task as temporal forecasting rather than post-hoc classification:
 
-- **Input:** 3-channel image `[NDVI(t-2), NDVI(t-1), NDVI(t)]` at 224 x 224 pixels
+- **Input:** 3-channel image `[NDVI(t-2), NDVI(t-1), NDVI(t)]` at 224 x 224 pixels (NDVI exported at 90 m and resampled with bilinear interpolation)
+- **Smoothing:** Per-pixel Savitzky-Golay filter (window = 7 observations, polynomial order = 2) applied before change computation
 - **Target:** Binary change label at *t+1*
   - **Decrease:** NDVI(t+1) - NDVI(t) < -0.05
   - **Increase:** NDVI(t+1) - NDVI(t) > +0.05
-- **Masked pixels:** |NDVI change| <= 0.05 or cloud-masked pixels are excluded from loss and evaluation
+- **Masked pixels:** |NDVI change| ≤ 0.05 or cloud-masked pixels are excluded from loss and evaluation
+- **Samples:** ~1,175 temporal prediction pairs pooled across five scenes, with an 80/20 stratified train-test split
 
 ### Models
 
 | Model | Backbone | Parameters | Pretrained On | Role |
 |-------|----------|-----------|---------------|------|
-| CNN | EfficientNetV2S | ~21M | ImageNet | Baseline |
-| ViT | ViT-B/16 | ~86M | ImageNet-21k | Proposed |
+| CNN | EfficientNetV2S | ~21M | ImageNet | CNN representative |
+| ViT | ViT-B/16 | ~86M | ImageNet-21k | Transformer representative |
 
-Both backbones are **frozen** during training (feature extraction only) to prevent overfitting on the ~1,100-sample dataset. Only the task-specific classification/segmentation heads are trained.
+Both backbones are **frozen** during training (feature extraction only) to prevent overfitting on the ~1,175-sample dataset. Only the task-specific classification/segmentation heads are trained.
 
 ### Training Protocol
 
 - **Optimizer:** Adam (lr = 1e-3)
 - **Loss:** Categorical cross-entropy (classification) / Masked sparse categorical cross-entropy (segmentation)
 - **Class balancing:** Sklearn balanced class weights
-- **Early stopping:** Patience = 15, monitoring validation accuracy
+- **Early stopping:** Patience = 15, monitoring validation accuracy; learning rate halved after 5 epochs without improvement
 - **Batch size:** 16 (classification), 4 (segmentation)
-- **Data augmentation:** Random flip, rotation, zoom, Gaussian noise (CNN only)
+- **Data augmentation:** Random flip, rotation, zoom, Gaussian noise, applied equally to both models
 
 ### Evaluation Metrics
 
 - Overall Accuracy (OA)
-- Cohen's Kappa (k)
+- Cohen's Kappa (κ)
 - Mean Intersection-over-Union (mIoU)
 - Per-class Precision, Recall, F1
 - McNemar's test for statistical significance
 
+## Limitations
+
+- Experiments are conducted only in the Sundarbans; the results do not establish generalization to other mangrove regions.
+- Reference labels are derived from Landsat NDVI differences, not independent field observations.
+- Near-stable pixels are excluded, so reported accuracy reflects performance on clearer decrease/increase cases rather than full three-class vegetation dynamics.
+- NDVI can saturate in dense canopies, and inputs are exported at 90 m, which may miss fine-scale creek-edge or canopy-gap changes.
+- Backbones are frozen and a random 80/20 split is used; chronological or leave-one-scene-out validation would be a stricter test.
 
 ## Quick Start
 
@@ -230,22 +245,22 @@ python 07_fig_horizon_analysis.py --output_dir ./figures
 
 ## Citation
 
-If you use this code or methodology, please cite:
+The manuscript is under review. If you use this code or methodology, please cite:
 
 ```bibtex
-@article{sundarbans2026,
-  title={Spatio-temporal prediction of vegetation change in the Sundarbans 
-         mangrove forest using pretrained Vision Transformers and 
-         multi-temporal Landsat NDVI},
-  author={[]},
-  journal={[]},
+@unpublished{tesfaldet2026sundarbans,
+  title={Pretrained Vision Foundation Architectures for Forecasting Mangrove
+         Vegetation Change from Multi-temporal Landsat Imagery},
+  author={Tesfaldet, Yacob T. and Fanous, Majdi and Chatrabgoun, Omid and
+          Daneshkhah, Alireza},
+  note={Manuscript under review},
   year={2026}
 }
 ```
 
 ## License
 
-This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ## Acknowledgments
 
